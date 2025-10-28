@@ -4,14 +4,17 @@ MAINTAINER Stephane Bernigaud
 # Éviter les prompts interactifs
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Installer Mono et les dépendances
+# Installer Mono, les dépendances graphiques et VNC
 RUN apt-get update && apt-get install -y \
     mono-complete \
     libgtk-3-0 \
     libgtk-3-dev \
     xvfb \
+    x11vnc \
+    fluxbox \
     curl \
     ca-certificates \
+    supervisor \
     && rm -rf /var/lib/apt/lists/*
 
 # Télécharger et installer Captvty
@@ -25,5 +28,13 @@ RUN rm -f /tmp/captvty.html /tmp/captvty.tar.gz
 
 WORKDIR /opt/captvty
 
-# Lancer Captvty avec xvfb (mode headless)
-CMD ["xvfb-run", "-a", "mono", "Captvty.exe"]
+# Créer le mot de passe VNC
+RUN mkdir -p ~/.vnc && x11vnc -storepasswd captvty ~/.vnc/passwd
+
+# Configuration Supervisor
+RUN mkdir -p /var/log/supervisor
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+
+EXPOSE 5900
+
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

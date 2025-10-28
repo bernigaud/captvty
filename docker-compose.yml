@@ -4,25 +4,25 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: captvty
-
     restart: unless-stopped
+    ports:
+      - "5900:5900"
     volumes:
       - ./downloads:/opt/captvty/downloads
       - ./config:/opt/captvty/config
+      - ./supervisord.conf:/etc/supervisor/conf.d/supervisord.conf:ro
     environment:
       - DISPLAY=:99
-    depends_on:
-      - novnc
+    shm_size: '512m'
 
   novnc:
     image: theasp/novnc:latest
     container_name: novnc
     restart: unless-stopped
     ports:
-      - "4903:8080"
+      - "4703:8080"
     environment:
-      - DISPLAY_WIDTH=1600
-      - DISPLAY_HEIGHT=900
-      - RUN_XTERM=no
-    volumes_from:
+      - REMOTE_HOST=captvty
+      - REMOTE_PORT=5900
+    depends_on:
       - captvty
