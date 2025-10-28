@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  captvty:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: captvty
+    restart: unless-stopped
+    volumes:
+      - ./downloads:/opt/captvty/downloads
+      - ./config:/opt/captvty/config
+    environment:
+      - DISPLAY=:99
+    depends_on:
+      - novnc
+
+  novnc:
+    image: theasp/novnc:latest
+    container_name: novnc
+    restart: unless-stopped
+    ports:
+      - "4903:8080"
+    environment:
+      - DISPLAY_WIDTH=1600
+      - DISPLAY_HEIGHT=900
+      - RUN_XTERM=no
+    volumes_from:
+      - captvty
