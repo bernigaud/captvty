@@ -9,6 +9,7 @@ services:
       - "4703:4703"
       - "4903:4903"
     volumes:
+      - ./download:/root/Documents/Captvty_Videos
       - ./downloads:/opt/captvty/downloads
       - ./config:/opt/captvty/config
       - ./supervisord.conf:/etc/supervisor/conf.d/supervisord.conf:ro
