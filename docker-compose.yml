@@ -6,7 +6,8 @@ services:
     container_name: captvty
     restart: unless-stopped
     ports:
-      - "5900:5900"
+      - "4703:4703"
+      - "4903:4903"
     volumes:
       - ./downloads:/opt/captvty/downloads
       - ./config:/opt/captvty/config
@@ -14,15 +15,3 @@ services:
     environment:
       - DISPLAY=:99
     shm_size: '512m'
-
-  novnc:
-    image: theasp/novnc:latest
-    container_name: novnc
-    restart: unless-stopped
-    ports:
-      - "4703:8080"
-    environment:
-      - REMOTE_HOST=captvty
-      - REMOTE_PORT=5900
-    depends_on:
-      - captvty

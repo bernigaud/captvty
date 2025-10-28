@@ -4,7 +4,7 @@ MAINTAINER Stephane Bernigaud
 # Éviter les prompts interactifs
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Installer Mono, les dépendances graphiques et VNC
+# Installer Mono, les dépendances graphiques, VNC et noVNC
 RUN apt-get update && apt-get install -y \
     mono-complete \
     libgtk-3-0 \
@@ -15,6 +15,10 @@ RUN apt-get update && apt-get install -y \
     curl \
     ca-certificates \
     supervisor \
+    net-tools \
+    novnc \
+    python3 \
+    websockify \
     && rm -rf /var/lib/apt/lists/*
 
 # Télécharger et installer Captvty
@@ -28,13 +32,13 @@ RUN rm -f /tmp/captvty.html /tmp/captvty.tar.gz
 
 WORKDIR /opt/captvty
 
-# Créer le mot de passe VNC
+# Créer le mot de passe VNC (optionnel, on peut aussi lancer sans mot de passe)
 RUN mkdir -p ~/.vnc && x11vnc -storepasswd captvty ~/.vnc/passwd
 
 # Configuration Supervisor
 RUN mkdir -p /var/log/supervisor
 COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
-EXPOSE 5900
+EXPOSE 4703 4903
 
 CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
