@@ -3,16 +3,15 @@
 ######################################## 
 
 DOCKER_CMD=docker
-DOCKER_TAG=bernigaud/captvty:2.6.2
+DOCKER_TAG=bernigaud/captvty:3.0.0.7
 DOCKER_NAME=captvty
 DOCKER_HOSTNAME=captvty
 
-HOST_DOWNLOAD_DIR=$(HOME)/downloads
+HOST_DOWNLOAD_DIR=./download
 
 # full paths in -v
 # --rm to delete containers on exit
-DOCKER_RUN_PARAMS= --rm -e DISPLAY=$(DISPLAY) -v /tmp/.X11-unix:/tmp/.X11-unix -v $(HOST_DOWNLOAD_DIR):/home/luser/downloads  --name $(DOCKER_NAME) -h $(DOCKER_HOSTNAME) 
-# DOCKER_RUN_PARAMS= --rm -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix -v $(HOST_DOWNLOAD_DIR):/home/luser/.wine/drive_c/  --name $(DOCKER_NAME) -h $(DOCKER_HOSTNAME) captvty
+DOCKER_RUN_PARAMS= --rm --name $(DOCKER_NAME) -h $(DOCKER_HOSTNAME) 
 
 
 DOCKER_ID_FILE=log/built
@@ -36,10 +35,8 @@ $(DOCKER_ID_FILE): Dockerfile
 $(HOST_DOWNLOAD_DIR):
 	@mkdir -p $(HOST_DOWNLOAD_DIR)
 	
-checkWine:
-	#DISABLED	@wine --version | grep -e "1\.7" -e "1\.8"|| (echo "Wine 1.7+ not found" && exit 99)
 	
-build: checkWine $(HOST_DOWNLOAD_DIR) $(DOCKER_ID_FILE) 
+build: $(HOST_DOWNLOAD_DIR) $(DOCKER_ID_FILE) 
 	@echo built.
 
 # push into registry
@@ -55,13 +52,16 @@ info:
 
 # simple command line access
 bash: build 
-	xhost +
 	$(DOCKER_CMD) run $(DOCKER_RUN_PARAMS) -i -t $(DOCKER_TAG) /bin/bash
 	
 ssh: build
 	DOCKER_IP=`$(DOCKER_CMD)  inspect $(DOCKER_NAME)  | grep IPAd)`
 	ssh -X -P $(DOCKER_PORT) root@$(DOCKER_IP)
 	 
+debug: build  
+	xhost +
+	$(DOCKER_CMD) run $(DOCKER_RUN_PARAMS) -t $(DOCKER_TAG)  
+
 run: build  
 	xhost +
 	$(DOCKER_CMD) run $(DOCKER_RUN_PARAMS) -t $(DOCKER_TAG)  &
