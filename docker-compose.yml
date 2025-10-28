@@ -1,11 +1,10 @@
-version: '3.8'
-
 services:
   captvty:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: captvty
+
     restart: unless-stopped
     volumes:
       - ./downloads:/opt/captvty/downloads
